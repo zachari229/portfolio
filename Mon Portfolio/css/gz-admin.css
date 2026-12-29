@@ -126,6 +126,10 @@ fieldset { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px
 .ordre .btn { padding: 0 14px; font-size: .85rem; white-space: nowrap; }
 .ordre .fleche { width: 44px; padding: 0; }
 
+.traductions { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0 14px; margin-bottom: 16px; }
+.traductions summary { padding: 12px 0; min-height: 44px; font-weight: 500; cursor: pointer; }
+.traductions .discret { font-size: .85rem; margin-bottom: 14px; }
+
 /* ── Visites ── */
 .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
 .bloc { padding: 18px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); min-width: 0; }

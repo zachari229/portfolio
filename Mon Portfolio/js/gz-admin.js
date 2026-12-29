@@ -248,6 +248,57 @@
       : vide("Aucun projet. Ajoutez le premier.");
   }
 
+  // ─── Traduction des projets ───
+  // MyMemory : service gratuit, sans clé, 5 000 caractères par jour.
+  const LANGUES = ["en", "es"];
+  const A_TRADUIRE = ["description", "categorie"];
+
+  async function traduireTexte(texte, langue) {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texte)}&langpair=fr|${langue}`;
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(8000),
+      referrerPolicy: "no-referrer",
+    });
+    const data = await res.json();
+    const brut = data.responseData?.translatedText;
+    if (Number(data.responseStatus) !== 200 || data.quotaFinished || !brut) {
+      throw new Error(`Traduction impossible : ${data.responseStatus}`);
+    }
+    // Le service renvoie parfois des caractères codés (&#39; pour l'apostrophe)
+    const lu = new DOMParser().parseFromString(brut, "text/html");
+    return lu.documentElement.textContent.trim().slice(0, 200);
+  }
+
+  // Garde les textes relus, traduit les autres. Un échec ne bloque jamais
+  // l'enregistrement : le site affiche alors le texte français.
+  async function traduireProjet(ligne, ancien, champs) {
+    const traductions = { en: {}, es: {} };
+    let echec = false;
+    let nouveau = false;
+    await Promise.all(
+      LANGUES.flatMap((langue) =>
+        A_TRADUIRE.map(async (champ) => {
+          const source = ligne[champ];
+          if (!source) return;
+          const saisi = champs[`${langue}_${champ}`].value.trim();
+          const avant = ancien?.traductions?.[langue]?.[champ] ?? "";
+          if (saisi && (saisi !== avant || source === ancien?.[champ])) {
+            traductions[langue][champ] = saisi;
+            return;
+          }
+          try {
+            traductions[langue][champ] = await traduireTexte(source, langue);
+            nouveau = true;
+          } catch (err) {
+            console.error(err);
+            echec = true;
+          }
+        }),
+      ),
+    );
+    return { traductions, echec, nouveau };
+  }
+
   function ouvrirProjet(p) {
     enEdition = p;
     const f = $("form-projet");
@@ -257,6 +308,12 @@
     for (const champ of ["titre", "description", "categorie", "lien"]) {
       f.elements[champ].value = p?.[champ] ?? "";
     }
+    for (const langue of LANGUES) {
+      for (const champ of A_TRADUIRE) {
+        f.elements[`${langue}_${champ}`].value = p?.traductions?.[langue]?.[champ] ?? "";
+      }
+    }
+    f.querySelector("details").open = false;
     f.elements.avancement.value = p?.avancement ?? "";
     f.elements.type.value = p?.type ?? "";
     compterDescription();
@@ -326,6 +383,9 @@
       throw new Error(`La description dépasse ${LIMITE_DESCRIPTION} caractères.`);
     }
 
+    const { traductions, echec, nouveau } = await traduireProjet(ligne, ancien, champs);
+    ligne.traductions = traductions;
+
     const fichier = champs.fichier.files[0];
     if (fichier) {
       const blob = await alleger(fichier);
@@ -352,7 +412,12 @@
     if (ligne.image) await effacerImage(ancien?.image);
 
     $("dialogue-projet").close();
-    message(ancien ? "Projet modifié." : "Projet ajouté.");
+    const fait = ancien ? "Projet modifié." : "Projet ajouté.";
+    if (echec) {
+      message(`${fait} Traduction incomplète : le texte français s'affichera. Réessayez plus tard avec Modifier, puis Enregistrer.`, true);
+    } else {
+      message(nouveau ? `${fait} Traductions ajoutées : relisez-les dans Modifier.` : fait);
+    }
     await chargerProjets();
   });
 

@@ -138,6 +138,10 @@
       };
 
       function carte(p, t) {
+        // Texte traduit s'il existe, sinon texte français
+        const traduit = p.traductions?.[localStorage.getItem("lang")] || {};
+        const description = traduit.description || p.description;
+        const categorie = traduit.categorie || p.categorie;
         const titre = GZ.esc(p.titre);
         const etat = t.avancement[p.avancement];
         // Un projet en cours n'ouvre pas de site, même si un lien est enregistré
@@ -156,9 +160,9 @@
             <div class="card-body">
               <div class="card-tete">
                 <h2 class="card-title">${titre}</h2>
-                ${p.categorie ? `<span class="card-categorie">${GZ.esc(p.categorie)}</span>` : ""}
+                ${categorie ? `<span class="card-categorie">${GZ.esc(categorie)}</span>` : ""}
               </div>
-              <p class="card-desc">${GZ.esc(p.description)}</p>
+              <p class="card-desc">${GZ.esc(description)}</p>
               <div class="card-footer">
                 ${visitable ? lien("btn-visit", `${icones.fleche} ${t.visiter}`, t.visiter) : ""}
                 ${etat ? `<span class="card-etat ${p.avancement}">${icones[p.avancement]} ${etat}</span>` : ""}
@@ -194,7 +198,7 @@
 
       document.addEventListener("langChanged", buildGrid);
       GZ.lire(
-        "projets?select=titre,description,categorie,lien,image,avancement,type&statut=eq.publie&order=position.asc,created_at.desc",
+        "projets?select=titre,description,categorie,lien,image,avancement,type,traductions&statut=eq.publie&order=position.asc,created_at.desc",
       )
         .then((data) => (projets = data))
         .catch((err) => {
