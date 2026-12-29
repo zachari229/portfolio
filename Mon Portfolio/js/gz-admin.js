@@ -206,13 +206,20 @@
 
   const urlImage = (chemin) => images.getPublicUrl(chemin).data.publicUrl;
 
+  const fleche = (action, p, sens, texte, inactif) =>
+    `<button class="btn discret-btn fleche" data-action="${action}" data-id="${esc(p.id)}" aria-label="${texte} ${esc(p.titre)}" title="${texte}" ${inactif ? "disabled" : ""}><i class="fa-solid fa-arrow-${sens}"></i></button>`;
+
   async function chargerProjets() {
     projets = await executer(
-      db.from("projets").select("*").order("created_at", { ascending: false }),
+      db
+        .from("projets")
+        .select("*")
+        .order("position")
+        .order("created_at", { ascending: false }),
     );
     $("liste-projets").innerHTML = projets.length
       ? projets
-          .map((p) => {
+          .map((p, i) => {
             const visible = p.statut === "publie";
             return `<article class="ligne ${p.image ? "avec-image" : ""}">
               ${p.image ? `<img class="vignette" src="${esc(urlImage(p.image))}" alt="" loading="lazy" />` : ""}
@@ -222,10 +229,18 @@
                 <span class="etat ${visible ? "ok" : "attente"}"><i class="fa-solid ${visible ? "fa-eye" : "fa-pause"}"></i>${visible ? "Visible" : "Suspendu"}</span>
                 <span class="etat ${p.avancement && p.type ? "" : "attente"}">${p.avancement && p.type ? `${nomsAvancement[p.avancement]}, ${nomsType[p.type].toLowerCase()}` : "À compléter : état et type"}</span>
               </div>
-              <div class="boutons">
-                ${bouton("modifier", p.id, "Modifier")}
-                ${bouton("basculer", p.id, visible ? "Suspendre" : "Remettre en ligne")}
-                ${bouton("supprimer", p.id, "Supprimer", "rouge")}
+              <div class="cote">
+                <div class="ordre">
+                  <span>Position ${i + 1}</span>
+                  ${i ? bouton("premier", p.id, "Mettre en premier") : ""}
+                  ${fleche("monter", p, "up", "Monter", i === 0)}
+                  ${fleche("descendre", p, "down", "Descendre", i === projets.length - 1)}
+                </div>
+                <div class="boutons">
+                  ${bouton("modifier", p.id, "Modifier")}
+                  ${bouton("basculer", p.id, visible ? "Suspendre" : "Remettre en ligne")}
+                  ${bouton("supprimer", p.id, "Supprimer", "rouge")}
+                </div>
               </div>
             </article>`;
           })
@@ -341,7 +356,20 @@
     await chargerProjets();
   });
 
+  // Place un projet à un autre rang (0 = premier), puis enregistre tout l'ordre
+  async function deplacer(id, versRang) {
+    const ids = projets.map((p) => p.id);
+    const rang = ids.indexOf(id);
+    ids.splice(versRang(rang), 0, ids.splice(rang, 1)[0]);
+    await executer(db.rpc("ordonner_projets", { p_ids: ids }));
+    await chargerProjets();
+    message(`« ${projets.find((p) => p.id === id).titre} » est en position ${ids.indexOf(id) + 1}.`);
+  }
+
   surActions($("liste-projets"), {
+    premier: (id) => deplacer(id, () => 0),
+    monter: (id) => deplacer(id, (rang) => rang - 1),
+    descendre: (id) => deplacer(id, (rang) => rang + 1),
     modifier: (id) => ouvrirProjet(projets.find((p) => p.id === id)),
     basculer: async (id) => {
       const visible = projets.find((p) => p.id === id).statut === "publie";

@@ -194,7 +194,7 @@
 
       document.addEventListener("langChanged", buildGrid);
       GZ.lire(
-        "projets?select=titre,description,categorie,lien,image,avancement,type&statut=eq.publie&order=created_at.desc",
+        "projets?select=titre,description,categorie,lien,image,avancement,type&statut=eq.publie&order=position.asc,created_at.desc",
       )
         .then((data) => (projets = data))
         .catch((err) => {

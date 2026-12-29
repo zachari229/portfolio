@@ -119,6 +119,12 @@ fieldset { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px
 .etat.attente { color: #fcd34d; }
 .boutons { display: flex; gap: 8px; flex-wrap: wrap; }
 .boutons .btn { padding: 0 14px; font-size: .85rem; }
+.cote { display: grid; gap: 8px; }
+.cote .boutons { justify-content: flex-end; }
+.ordre { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.ordre span { font-size: .85rem; color: var(--discret); white-space: nowrap; }
+.ordre .btn { padding: 0 14px; font-size: .85rem; white-space: nowrap; }
+.ordre .fleche { width: 44px; padding: 0; }
 
 /* ── Visites ── */
 .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
@@ -171,9 +177,12 @@ dialog p.discret { margin-top: 8px; }
 .message.ko { background: #9f1239; }
 
 /* ── Tablette et mobile ── */
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .barre-actions .btn span { display: none; }
   .barre-actions .btn { width: 44px; padding: 0; }
+}
+@media (max-width: 860px) {
+  .marque { white-space: normal; }
 }
 @media (max-width: 720px) {
   .barre { padding: 8px 16px; justify-content: space-between; }
@@ -184,7 +193,6 @@ dialog p.discret { margin-top: 8px; }
   }
   .menu button { flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 0; font-size: .75rem; }
   .menu button[aria-current] { background: var(--bord); }
-  .marque { white-space: normal; }
   .contenu { padding: 24px 16px 110px; }
   .titre .btn { width: 100%; }
   .ligne, .ligne.avec-image { grid-template-columns: 1fr; }
@@ -192,6 +200,11 @@ dialog p.discret { margin-top: 8px; }
   .vignette { width: 88px; height: 60px; }
   .boutons { grid-column: 1 / -1; margin-top: 6px; }
   .boutons .btn { flex: 1; }
+  .cote { grid-column: 1 / -1; margin-top: 6px; }
+  .cote .boutons { margin-top: 0; }
+  .ordre { flex-wrap: wrap; justify-content: flex-start; }
+  .ordre span { flex: 1; }
+  .ordre [data-action="premier"] { order: 1; flex-basis: 100%; }
   .chiffres, .tableaux { grid-template-columns: 1fr 1fr; }
   .tableaux { grid-template-columns: 1fr; }
   .message { bottom: 84px; }
