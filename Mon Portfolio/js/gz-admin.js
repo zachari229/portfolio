@@ -46,7 +46,7 @@
   function traduire(error) {
     console.error(error);
     if (
-      ["PGRST202", "PGRST205", "42P01"].includes(error.code) ||
+      ["PGRST202", "PGRST204", "PGRST205", "42P01"].includes(error.code) ||
       error.message === "Bucket not found"
     ) {
       return "La base n'est pas encore préparée : lancez le fichier supabase.sql dans Supabase.";
@@ -190,6 +190,20 @@
   });
 
   // ─── Projets ─────────────────────────────────────────────
+  const LIMITE_DESCRIPTION = 100; // même longueur pour toutes les cartes
+  const nomsAvancement = { fini: "Projet fini", en_cours: "En cours" };
+  const nomsType = {
+    client: "Projet client",
+    personnel: "Projet personnel",
+    entreprise: "Projet d'entreprise",
+  };
+
+  function compterDescription() {
+    const n = $("form-projet").elements.description.value.length;
+    $("compteur").textContent = `${n} / ${LIMITE_DESCRIPTION} caractères`;
+  }
+  $("form-projet").elements.description.addEventListener("input", compterDescription);
+
   const urlImage = (chemin) => images.getPublicUrl(chemin).data.publicUrl;
 
   async function chargerProjets() {
@@ -206,6 +220,7 @@
                 <h3>${esc(p.titre)}</h3>
                 <p>${esc(p.description)}</p>
                 <span class="etat ${visible ? "ok" : "attente"}"><i class="fa-solid ${visible ? "fa-eye" : "fa-pause"}"></i>${visible ? "En ligne" : "Suspendu"}</span>
+                <span class="etat ${p.avancement && p.type ? "" : "attente"}">${p.avancement && p.type ? `${nomsAvancement[p.avancement]}, ${nomsType[p.type].toLowerCase()}` : "À compléter : état et type"}</span>
               </div>
               <div class="boutons">
                 ${bouton("modifier", p.id, "Modifier")}
@@ -227,6 +242,9 @@
     for (const champ of ["titre", "description", "categorie", "lien"]) {
       f.elements[champ].value = p?.[champ] ?? "";
     }
+    f.elements.avancement.value = p?.avancement ?? "";
+    f.elements.type.value = p?.type ?? "";
+    compterDescription();
     f.elements.publie.checked = p ? p.statut === "publie" : true;
     $("apercu").hidden = !p?.image;
     if (p?.image) $("apercu").src = urlImage(p.image);
@@ -282,10 +300,15 @@
       description: champs.description.value.trim(),
       categorie: champs.categorie.value.trim() || null,
       lien: champs.lien.value.trim() || null,
+      avancement: champs.avancement.value,
+      type: champs.type.value,
       statut: champs.publie.checked ? "publie" : "suspendu",
     };
     if (!ligne.titre || !ligne.description) {
       throw new Error("Le nom et la description sont obligatoires.");
+    }
+    if (ligne.description.length > LIMITE_DESCRIPTION) {
+      throw new Error(`La description dépasse ${LIMITE_DESCRIPTION} caractères.`);
     }
 
     const fichier = champs.fichier.files[0];

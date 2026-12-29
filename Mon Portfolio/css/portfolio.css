@@ -73,9 +73,9 @@ body {
 /* ── Grid ── */
 .portfolio-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 28px;
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
 }
 
@@ -96,10 +96,10 @@ body {
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   overflow: hidden;
+  padding: 0;
   display: flex;
   flex-direction: column;
   transition: transform 0.35s cubic-bezier(.22, 1, .36, 1), border-color 0.3s, box-shadow 0.35s;
-  cursor: pointer;
   animation: fadeUp 0.6s both;
 }
 
@@ -145,184 +145,235 @@ body {
   animation-delay: 0.40s;
 }
 
-/* ── Preview zone ── */
+/* ── Image du projet ── */
 .card-preview {
   position: relative;
-  width: 100%;
-  height: 210px;
+  aspect-ratio: 2.22; /* carte couchée, image large */
   overflow: hidden;
   background: #111218;
-  flex-shrink: 0;
 }
 
-/* Screenshot iframe */
-.card-preview iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1280px;
-  height: 900px;
-  border: none;
-  transform-origin: top left;
-  transform: scale(calc(100% / 1280));
-  pointer-events: none;
-  transition: transform 0.6s cubic-bezier(.22, 1, .36, 1);
-}
-
-.card:hover .card-preview iframe {
-  transform: scale(calc(100% / 1280)) translateY(-60px);
-}
-
-/* Fallback image */
 .card-preview img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
+  cursor: zoom-in;
   transition: transform 0.6s cubic-bezier(.22, 1, .36, 1);
 }
 
 .card:hover .card-preview img {
-  transform: scale(1.04) translateY(-8px);
-}
-
-/* Overlay gradient at bottom of preview */
-.card-preview::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 60px;
-  background: linear-gradient(to bottom, transparent, var(--card));
-  pointer-events: none;
-}
-
-/* Hover overlay with "Voir le projet" */
-.preview-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 10, 18, 0.72);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-  z-index: 2;
-}
-
-.card:hover .preview-overlay {
-  opacity: 1;
-}
-
-.preview-overlay a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.9rem;
-  letter-spacing: -0.01em;
-  color: #fff;
-  text-decoration: none;
-  background: var(--accent2);
-  padding: 12px 28px;
-  border-radius: 100px;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.preview-overlay a:hover {
-  background: #9b8dff;
   transform: scale(1.04);
 }
 
-.preview-overlay a svg {
-  width: 16px;
-  height: 16px;
-  stroke: #fff;
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* Boutons « + » et lien, affichés au survol */
+.preview-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(10, 10, 18, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
 }
 
-/* ── Card body ── */
+.card-preview:hover .preview-actions,
+.card-preview:focus-within .preview-actions {
+  opacity: 1;
+}
+
+.preview-actions:empty {
+  display: none;
+}
+
+.preview-btn {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  pointer-events: auto;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.preview-btn:hover {
+  background: #4f46e5;
+  transform: scale(1.08);
+}
+
+.preview-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Écrans tactiles : pas de survol, les boutons restent visibles dans le coin */
+@media (hover: none) {
+  .preview-actions {
+    inset: auto 10px 10px auto;
+    background: none;
+    opacity: 1;
+  }
+}
+
+/* ── Texte de la carte ── */
 .card-body {
-  padding: 22px 22px 20px;
+  padding: 14px 18px 16px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
+.card-tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-bottom: 4px;
+}
+
+.card-categorie {
+  font-size: 0.8rem;
+  color: #a3a3b5;
+}
+
+.card-tag {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.14);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .card-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   letter-spacing: -0.01em;
+  line-height: 1.25;
   color: var(--text);
-  margin-bottom: 6px;
+  margin: 0;
 }
 
 .card-desc {
   font-size: 0.88rem;
-  color: var(--muted);
-  font-weight: 300;
-  line-height: 1.5;
-  flex: 1;
+  color: #a3a3b5;
+  line-height: 1.45;
+  min-height: 2.9em; /* deux lignes, pour aligner les cartes */
 }
 
-/* ── Btn visit ── */
 .card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--card-border);
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.card-footer:not(:has(*)) {
+  display: none;
 }
 
 .btn-visit {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  background: var(--accent);
-  color: #0b0f0e;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: -0.005em;
-  padding: 9px 20px;
-  border-radius: 100px;
-  text-decoration: none;
-  transition: background 0.2s, transform 0.2s;
+  gap: 6px;
+  background: #4f46e5;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: background 0.2s;
 }
 
 .btn-visit:hover {
-  background: #00ffb3;
-  transform: scale(1.04);
+  background: #4338ca;
 }
 
-.btn-visit svg {
-  width: 13px;
-  height: 13px;
-  stroke: #0b0f0e;
-  fill: none;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.card-tag {
-  font-size: 0.75rem;
-  color: var(--accent2);
-  background: rgba(124, 106, 255, 0.1);
-  border: 1px solid rgba(124, 106, 255, 0.2);
-  padding: 4px 12px;
-  border-radius: 100px;
+.card-etat {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
   font-weight: 500;
+}
+
+.card-etat.fini {
+  color: #5eead4;
+}
+
+.card-etat.en_cours {
+  color: #fcd34d;
+  background: rgba(252, 211, 77, 0.1);
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.card-footer svg {
+  width: 15px;
+  height: 15px;
+}
+
+.preview-btn:focus-visible,
+.btn-visit:focus-visible,
+.zoom button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ── Image agrandie ── */
+.zoom {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  max-width: min(1200px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+}
+
+.zoom::backdrop {
+  background: rgba(5, 5, 10, 0.88);
+}
+
+.zoom img {
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  width: auto;
+  border-radius: 10px;
+  cursor: zoom-out;
+}
+
+.zoom button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(14, 15, 19, 0.85);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card-preview img {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* ── Responsive ── */

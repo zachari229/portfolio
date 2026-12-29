@@ -30,7 +30,7 @@
 
     <!-- CSS critique -->
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="../css/portfolio.css" />
+    <link rel="stylesheet" href="../css/portfolio.css?v=2" />
 
     <!-- Google Fonts non bloquant -->
     <link
@@ -64,6 +64,11 @@
 
     <div class="portfolio-grid" id="grid"></div>
 
+    <dialog class="zoom" id="zoom">
+      <button type="button" aria-label="Fermer">&times;</button>
+      <img alt="" />
+    </dialog>
+
     <!-- Footer chargé dynamiquement -->
     <div id="footer-placeholder"></div>
 
@@ -77,24 +82,56 @@
       let projets = null; // null = pas encore chargés
       let erreur = false;
 
-      const arrowSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`;
+      const svg = (trace) =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trace}</svg>`;
+      const icones = {
+        fleche: svg('<line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>'),
+        plus: svg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+        lien: svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
+        fini: svg('<polyline points="20 6 9 17 4 12"/>'),
+        en_cours: svg('<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>'),
+      };
 
       const textes = {
         fr: {
           visiter: "Visiter",
-          voir: "Voir le projet",
+          ouvrir: "Ouvrir le site",
+          agrandir: "Agrandir l'image",
+          fermer: "Fermer",
+          avancement: { fini: "Projet fini", en_cours: "En cours" },
+          type: {
+            client: "Projet client",
+            personnel: "Projet personnel",
+            entreprise: "Projet d'entreprise",
+          },
           vide: "Aucun projet pour le moment.",
           erreur: "Impossible de charger les projets. Réessayez plus tard.",
         },
         en: {
           visiter: "Visit",
-          voir: "View project",
+          ouvrir: "Open the website",
+          agrandir: "Enlarge the image",
+          fermer: "Close",
+          avancement: { fini: "Completed", en_cours: "In progress" },
+          type: {
+            client: "Client project",
+            personnel: "Personal project",
+            entreprise: "Company project",
+          },
           vide: "No projects yet.",
           erreur: "Unable to load the projects. Please try again later.",
         },
         es: {
           visiter: "Visitar",
-          voir: "Ver proyecto",
+          ouvrir: "Abrir el sitio",
+          agrandir: "Ampliar la imagen",
+          fermer: "Cerrar",
+          avancement: { fini: "Proyecto terminado", en_cours: "En curso" },
+          type: {
+            client: "Proyecto de cliente",
+            personnel: "Proyecto personal",
+            entreprise: "Proyecto de empresa",
+          },
           vide: "Ningún proyecto por el momento.",
           erreur: "No se pueden cargar los proyectos. Inténtalo más tarde.",
         },
@@ -102,23 +139,33 @@
 
       function carte(p, t) {
         const titre = GZ.esc(p.titre);
-        const lien = (classe, texte) =>
-          `<a href="${GZ.esc(p.lien)}" target="_blank" rel="noopener" class="${classe}" data-suivi="Projet : ${titre}">${arrowSvg} ${texte}</a>`;
+        const etat = t.avancement[p.avancement];
+        // Un projet en cours n'ouvre pas de site, même si un lien est enregistré
+        const visitable = p.lien && p.avancement !== "en_cours";
+        const lien = (classe, contenu, nom) =>
+          `<a href="${GZ.esc(p.lien)}" target="_blank" rel="noopener" class="${classe}" aria-label="${nom} : ${titre}" data-suivi="Projet : ${titre}">${contenu}</a>`;
         return `
-          <div class="card">
+          <article class="card">
             <div class="card-preview">
               ${p.image ? `<img src="${GZ.esc(GZ.imageProjet(p.image))}" alt="${titre}" loading="lazy" />` : ""}
-              ${p.lien ? `<div class="preview-overlay">${lien("", t.voir)}</div>` : ""}
-            </div>
-            <div class="card-body">
-              <div class="card-title">${titre}</div>
-              <div class="card-desc">${GZ.esc(p.description)}</div>
-              <div class="card-footer">
-                ${p.lien ? lien("btn-visit", t.visiter) : "<span></span>"}
-                ${p.categorie ? `<span class="card-tag">${GZ.esc(p.categorie)}</span>` : ""}
+              <div class="preview-actions">
+                ${p.image ? `<button type="button" class="preview-btn" data-agrandir aria-label="${t.agrandir} : ${titre}" title="${t.agrandir}" data-suivi="Image : ${titre}">${icones.plus}</button>` : ""}
+                ${visitable ? lien("preview-btn", icones.lien, t.ouvrir) : ""}
               </div>
             </div>
-          </div>`;
+            <div class="card-body">
+              <div class="card-tete">
+                <h2 class="card-title">${titre}</h2>
+                ${p.categorie ? `<span class="card-categorie">${GZ.esc(p.categorie)}</span>` : ""}
+              </div>
+              <p class="card-desc">${GZ.esc(p.description)}</p>
+              <div class="card-footer">
+                ${visitable ? lien("btn-visit", `${icones.fleche} ${t.visiter}`, t.visiter) : ""}
+                ${etat ? `<span class="card-etat ${p.avancement}">${icones[p.avancement]} ${etat}</span>` : ""}
+                ${t.type[p.type] ? `<span class="card-tag">${t.type[p.type]}</span>` : ""}
+              </div>
+            </div>
+          </article>`;
       }
 
       function buildGrid() {
@@ -131,9 +178,23 @@
             : `<p class="portfolio-message">${erreur ? t.erreur : t.vide}</p>`;
       }
 
+      // Image agrandie : bouton « + » ou clic sur l'image
+      const zoom = document.getElementById("zoom");
+      document.getElementById("grid").addEventListener("click", (e) => {
+        const apercu = e.target.closest(".card-preview");
+        const image = apercu && apercu.querySelector("img");
+        if (!image || e.target.closest("a")) return;
+        const t = textes[localStorage.getItem("lang")] || textes.fr;
+        zoom.querySelector("img").src = image.src;
+        zoom.querySelector("img").alt = image.alt;
+        zoom.querySelector("button").setAttribute("aria-label", t.fermer);
+        zoom.showModal();
+      });
+      zoom.addEventListener("click", () => zoom.close());
+
       document.addEventListener("langChanged", buildGrid);
       GZ.lire(
-        "projets?select=titre,description,categorie,lien,image&statut=eq.publie&order=created_at.desc",
+        "projets?select=titre,description,categorie,lien,image,avancement,type&statut=eq.publie&order=created_at.desc",
       )
         .then((data) => (projets = data))
         .catch((err) => {
