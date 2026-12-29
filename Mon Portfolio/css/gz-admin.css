@@ -184,6 +184,7 @@ dialog p.discret { margin-top: 8px; }
   }
   .menu button { flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 0; font-size: .75rem; }
   .menu button[aria-current] { background: var(--bord); }
+  .marque { white-space: normal; }
   .contenu { padding: 24px 16px 110px; }
   .titre .btn { width: 100%; }
   .ligne, .ligne.avec-image { grid-template-columns: 1fr; }

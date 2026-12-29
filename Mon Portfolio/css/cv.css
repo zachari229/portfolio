@@ -134,6 +134,8 @@ body {
     padding: 0.6rem 1.4rem;
     background: var(--primary);
     color: #fff;
+    border: 0;
+    cursor: pointer;
     border-radius: 8px;
     font-family: var(--font-body);
     font-weight: 600;
@@ -141,6 +143,16 @@ body {
     text-decoration: none;
     transition: var(--transition);
     box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.cv-indisponible a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.btn-download + .cv-indisponible {
+    margin: 1rem auto 0;
+    font-size: 0.95rem;
 }
 
 .btn-download:hover {

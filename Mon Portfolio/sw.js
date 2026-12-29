@@ -10,7 +10,7 @@
      jamais interceptés, toujours réseau direct
    ============================================================ */
 
-const SW_VERSION      = "v1.2.0";
+const SW_VERSION      = "v1.2.1";
 const APP_SHELL_CACHE = `zg-app-shell-${SW_VERSION}`;
 const RUNTIME_CACHE    = `zg-runtime-${SW_VERSION}`;
 const CDN_CACHE         = `zg-cdn-${SW_VERSION}`;

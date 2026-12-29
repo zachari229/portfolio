@@ -21,7 +21,7 @@
 
     <!-- CSS critique -->
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="../css/cv.css" />
+    <link rel="stylesheet" href="../css/cv.css?v=2" />
 
     <!-- Google Fonts non bloquant -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,10 +52,11 @@
                     orienté résultats, j'accompagne mes clients dans la création de leur présence en ligne, l'optimisation 
                     de leur visibilité sur Google et le développement de solutions digitales efficaces.
                 </p>
-                <a href="/documents/CV_Zachari_Gandekon.pdf" download class="btn-download">
+                <button type="button" class="btn-download">
                     <i class="fa-solid fa-download"></i>
                     <span data-i18n="cv_download">Télécharger le CV</span>
-                </a>
+                </button>
+                <p class="cv-indisponible" role="status"><span hidden><span data-i18n="cv_unavailable">Téléchargement du CV non autorisé pour le moment.</span> <a href="contact.html" data-i18n="cv_unavailable_contact">Contactez-moi pour en savoir plus.</a></span></p>
             </header>
 
             <!-- Grille principale -->
@@ -283,7 +284,7 @@
     <div id="footer-placeholder"></div>
 
     <!-- Ordre correct : translations.js puis main.js -->
-<script src="../js/translations.js"></script>
+<script src="../js/translations.js?v=2"></script>
 <script src="../js/main.js"></script>
     <script src="../js/gz-data.js"></script>
 
@@ -303,10 +304,12 @@
         });
     </script>
     <script>
-        // Dernier CV envoyé depuis /gz-admin (sinon, celui du dossier documents)
-        GZ.adresseCv()
-            .then((url) => { if (url) document.querySelector(".btn-download").href = url; })
-            .catch((err) => console.error(err));
+        // CV envoyé depuis /gz-admin. S'il est suspendu, un message s'affiche au clic.
+        document.querySelector(".btn-download").addEventListener("click", async () => {
+            const url = await GZ.adresseCv().catch(() => null);
+            document.querySelector(".cv-indisponible span").hidden = Boolean(url);
+            if (url) location.href = url;
+        });
 
         // Expériences enregistrées depuis /gz-admin
         (function () {

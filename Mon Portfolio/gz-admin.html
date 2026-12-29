@@ -8,20 +8,20 @@
   <meta name="theme-color" content="#0e0f13" />
   <link rel="icon" href="/icons/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/css/gz-admin.css?v=2" />
+  <link rel="stylesheet" href="/css/gz-admin.css?v=3" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
           integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-  <script defer src="/js/gz-admin.js?v=2"></script>
+  <script defer src="/js/gz-admin.js?v=3"></script>
 </head>
 <body>
 
   <!-- ═══ CONNEXION ═══ -->
   <main class="connexion" id="connexion" hidden>
     <form class="boite" id="form-connexion">
-      <h1>GZ Admin</h1>
+      <h1>Zachari GANDEKON Admin</h1>
       <p class="discret">Accès réservé à Zachari GANDEKON</p>
       <label>E-mail
         <input type="email" name="email" autocomplete="username" required />
@@ -71,6 +71,7 @@
           </div>
           <div class="boutons">
             <a class="btn discret-btn" id="voir-cv" target="_blank" rel="noopener" hidden>Voir</a>
+            <button class="btn discret-btn" id="basculer-cv" hidden></button>
             <button class="btn" id="envoyer-cv">Envoyer un nouveau CV</button>
             <input type="file" id="choix-cv" accept="application/pdf,.pdf" hidden />
           </div>
@@ -136,7 +137,7 @@
       <label>Catégorie <small>facultatif, par exemple « E-learning »</small>
         <input name="categorie" maxlength="60" />
       </label>
-      <label>Lien du site <small>facultatif, affiché quand le projet est fini</small>
+      <label>Lien du site <small>facultatif, affiché quand le projet est en ligne</small>
         <input name="lien" type="url" maxlength="500" placeholder="https://" pattern="https?://.+" />
       </label>
       <label>Image <small>facultatif, allégée automatiquement</small>

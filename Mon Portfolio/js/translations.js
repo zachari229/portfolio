@@ -110,6 +110,9 @@ const translations = {
     cv_intro:
       "Développeur Web passionné et spécialisé en WordPress, No Code et SEO, je conçois des sites web modernes, performants et adaptés aux besoins des entreprises, entrepreneurs et particuliers.",
     cv_download: "Télécharger le CV",
+    cv_unavailable:
+      "Téléchargement du CV non autorisé pour le moment.",
+    cv_unavailable_contact: "Contactez-moi pour en savoir plus.",
     cv_tech_skills: "Compétences techniques",
     cv_other_skills: "Autres compétences",
     cv_tag_webwriting: "Rédaction web",
@@ -202,8 +205,8 @@ const translations = {
     shop_details: "Voir les détails",
 
     // Portfolio
-    nav_portfolio: "Mes réalisations",
-    portfolio_title: "Portfolio",
+    nav_portfolio: "Portfolio",
+    portfolio_title: "Mes réalisations",
     portfolio_sub: "Découvrez quelques-uns de mes projets.",
 
     // Contact
@@ -331,6 +334,9 @@ const translations = {
     cv_intro:
       "Passionate Web Developer specialized in WordPress, No Code and SEO, I design modern, high-performance websites tailored to the needs of businesses, entrepreneurs and individuals.",
     cv_download: "Download Resume",
+    cv_unavailable:
+      "CV download not authorized at the moment.",
+    cv_unavailable_contact: "Contact me to find out more.",
     cv_tech_skills: "Technical Skills",
     cv_other_skills: "Other Skills",
     cv_tag_webwriting: "Web Writing",
@@ -423,8 +429,8 @@ const translations = {
     shop_details: "View details",
 
     // Portfolio
-    nav_portfolio: "My work",
-    portfolio_title: "Portfolio",
+    nav_portfolio: "Portfolio",
+    portfolio_title: "My work",
     portfolio_sub: "Discover some of my projects.",
 
     // Contact
@@ -552,6 +558,9 @@ const translations = {
     cv_intro:
       "Desarrollador web apasionado especializado en WordPress, No Code y SEO, diseño sitios web modernos y de alto rendimiento adaptados a las necesidades de empresas, emprendedores y particulares.",
     cv_download: "Descargar CV",
+    cv_unavailable:
+      "Descarga del CV no autorizada por el momento.",
+    cv_unavailable_contact: "Contácteme para más información.",
     cv_tech_skills: "Habilidades técnicas",
     cv_other_skills: "Otras habilidades",
     cv_tag_webwriting: "Redacción web",
@@ -642,8 +651,8 @@ const translations = {
     shop_details: "Ver detalles",
 
     // Portfolio
-    nav_portfolio: "Mis trabajos",
-    portfolio_title: "Portfolio",
+    nav_portfolio: "Portfolio",
+    portfolio_title: "Mis trabajos",
     portfolio_sub: "Descubre algunos de mis proyectos.",
 
     // Contact

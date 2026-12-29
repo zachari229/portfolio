@@ -191,7 +191,7 @@
 
   // ─── Projets ─────────────────────────────────────────────
   const LIMITE_DESCRIPTION = 100; // même longueur pour toutes les cartes
-  const nomsAvancement = { fini: "Projet fini", en_cours: "En cours" };
+  const nomsAvancement = { fini: "En ligne", en_cours: "En cours" };
   const nomsType = {
     client: "Projet client",
     personnel: "Projet personnel",
@@ -219,7 +219,7 @@
               <div>
                 <h3>${esc(p.titre)}</h3>
                 <p>${esc(p.description)}</p>
-                <span class="etat ${visible ? "ok" : "attente"}"><i class="fa-solid ${visible ? "fa-eye" : "fa-pause"}"></i>${visible ? "En ligne" : "Suspendu"}</span>
+                <span class="etat ${visible ? "ok" : "attente"}"><i class="fa-solid ${visible ? "fa-eye" : "fa-pause"}"></i>${visible ? "Visible" : "Suspendu"}</span>
                 <span class="etat ${p.avancement && p.type ? "" : "attente"}">${p.avancement && p.type ? `${nomsAvancement[p.avancement]}, ${nomsType[p.type].toLowerCase()}` : "À compléter : état et type"}</span>
               </div>
               <div class="boutons">
@@ -388,17 +388,56 @@
       `<option value="">Mois</option>${optionsMois}`;
   }
 
+  let cvSuspendu = false;
+
   async function chargerFichierCv() {
-    const fichiers = await executer(fichiersCv.list());
+    const [fichiers, suspendu] = await Promise.all([
+      executer(fichiersCv.list()),
+      executer(db.rpc("cv_suspendu")),
+    ]);
+    cvSuspendu = suspendu;
     const cv = fichiers.find((f) => f.name === NOM_CV);
-    $("etat-cv").textContent = cv
-      ? `Envoyé le ${new Date(cv.updated_at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}. C'est ce fichier que les visiteurs téléchargent.`
-      : "Aucun envoi pour le moment. Les visiteurs téléchargent le CV fourni avec le site.";
-    $("voir-cv").href = cv
-      ? `${fichiersCv.getPublicUrl(NOM_CV).data.publicUrl}?v=${Date.parse(cv.updated_at)}`
-      : "/documents/CV_Zachari_Gandekon.pdf";
-    $("voir-cv").hidden = false;
+    $("voir-cv").hidden = $("basculer-cv").hidden = !cv;
+    if (!cv) {
+      $("etat-cv").textContent =
+        "Aucun CV envoyé. Les visiteurs voient un message à la place.";
+      return;
+    }
+    const date = new Date(cv.updated_at).toLocaleString("fr-FR", {
+      dateStyle: "long",
+      timeStyle: "short",
+    });
+    $("etat-cv").textContent = `Envoyé le ${date}. ${
+      suspendu
+        ? "Téléchargement suspendu : les visiteurs voient un message à la place."
+        : "Les visiteurs peuvent télécharger ce fichier."
+    }`;
+    $("basculer-cv").textContent = suspendu
+      ? "Rendre téléchargeable"
+      : "Suspendre le téléchargement";
+    // Lien temporaire réservé à l'administrateur : il marche aussi quand le CV est suspendu
+    $("voir-cv").href = (
+      await executer(fichiersCv.createSignedUrl(NOM_CV, 3600))
+    ).signedUrl;
   }
+
+  $("basculer-cv").addEventListener("click", async () => {
+    const b = $("basculer-cv");
+    b.disabled = true;
+    try {
+      const suspendu = await executer(
+        db.rpc("cv_suspendu", { p_suspendre: !cvSuspendu }),
+      );
+      message(
+        suspendu ? "Téléchargement du CV suspendu." : "CV de nouveau téléchargeable.",
+      );
+      await chargerFichierCv();
+    } catch (err) {
+      message(err.message, true);
+    } finally {
+      b.disabled = false;
+    }
+  });
 
   $("envoyer-cv").addEventListener("click", () => $("choix-cv").click());
   $("choix-cv").addEventListener("change", async (e) => {
@@ -422,7 +461,11 @@
           upsert: true,
         }),
       );
-      message("Nouveau CV en ligne. Il remplace l'ancien.");
+      message(
+        cvSuspendu
+          ? "Nouveau CV enregistré. Le téléchargement reste suspendu."
+          : "Nouveau CV en ligne. Il remplace l'ancien.",
+      );
       await chargerFichierCv();
     } catch (err) {
       message(err.message, true);

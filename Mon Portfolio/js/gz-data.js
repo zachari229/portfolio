@@ -30,7 +30,7 @@ window.GZ = (function () {
     return `${URL_BASE}/storage/v1/object/public/projets/${encodeURIComponent(chemin)}`;
   }
 
-  // Adresse du CV envoyé depuis /gz-admin, ou null s'il n'y en a pas encore.
+  // Adresse du CV envoyé depuis /gz-admin, ou null s'il est suspendu ou absent.
   // Le paramètre « v » évite de recevoir une ancienne version gardée en mémoire.
   async function adresseCv() {
     const nom = "CV_Zachari_Gandekon.pdf";
