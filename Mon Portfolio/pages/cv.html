@@ -17,7 +17,7 @@
     <title>CV - Zachari GANDEKON</title>
     <meta name="description" content="Consultez le CV de Zachari GANDEKON : expériences, compétences techniques et formations en développement web." />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://zachari-portfolio.netlify.app/pages/cv.html" />
+    <link rel="canonical" href="https://zacharigandekon.netlify.app/pages/cv.html" />
 
     <!-- CSS critique -->
     <link rel="stylesheet" href="../style.css" />
@@ -52,7 +52,7 @@
                     orienté résultats, j'accompagne mes clients dans la création de leur présence en ligne, l'optimisation 
                     de leur visibilité sur Google et le développement de solutions digitales efficaces.
                 </p>
-                <a href="#" class="btn-download">
+                <a href="/documents/CV_Zachari_Gandekon.pdf" download class="btn-download">
                     <i class="fa-solid fa-download"></i>
                     <span data-i18n="cv_download">Télécharger le CV</span>
                 </a>
@@ -152,6 +152,15 @@
                 <!-- ══ COLONNE DROITE ══ -->
                 <div class="right-col">
 
+                    <!-- Expériences (ajoutées depuis /gz-admin, masqué si vide) -->
+                    <div class="cv-card fade-up" id="cv-experiences" hidden>
+                        <div class="section-label">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span data-i18n="cv_experience">Expériences</span>
+                        </div>
+                        <div class="timeline" id="cv-experiences-liste"></div>
+                    </div>
+
                     <!-- Formation académique -->
                     <div class="cv-card fade-up">
                         <div class="section-label">
@@ -161,7 +170,7 @@
                         <div class="timeline">
                             <div class="timeline-item">
                                 <div class="timeline-dot"></div>
-                                <div class="timeline-date" data-i18n="cv_edu1_date">2023 — En cours</div>
+                                <div class="timeline-date" data-i18n="cv_edu1_date">2024 — En cours</div>
                                 <div class="timeline-title" data-i18n="cv_edu1_title">Licence Professionnelle en Informatique de Gestion</div>
                                 <div class="timeline-sub" data-i18n="cv_edu1_sub">Institut Universitaire de Technologie .IUT Parakou  </div>
                             </div>
@@ -276,6 +285,7 @@
     <!-- Ordre correct : translations.js puis main.js -->
 <script src="../js/translations.js"></script>
 <script src="../js/main.js"></script>
+    <script src="../js/gz-data.js"></script>
 
     <script>
         // Animation scroll spécifique à cv.html
@@ -291,6 +301,41 @@
 
             document.querySelectorAll(".fade-up, .timeline-item").forEach((el) => observer.observe(el));
         });
+    </script>
+    <script>
+        // Dernier CV envoyé depuis /gz-admin (sinon, celui du dossier documents)
+        GZ.adresseCv()
+            .then((url) => { if (url) document.querySelector(".btn-download").href = url; })
+            .catch((err) => console.error(err));
+
+        // Expériences enregistrées depuis /gz-admin
+        (function () {
+            const enCours = { fr: "En cours", en: "Ongoing", es: "En curso" };
+            let experiences = [];
+
+            function moisAnnee(iso, lang) {
+                const texte = new Date(iso + "T00:00:00Z").toLocaleDateString(lang, { month: "long", year: "numeric", timeZone: "UTC" });
+                return texte.charAt(0).toUpperCase() + texte.slice(1);
+            }
+
+            function afficher() {
+                const lang = localStorage.getItem("lang") || "fr";
+                document.getElementById("cv-experiences").hidden = !experiences.length;
+                document.getElementById("cv-experiences-liste").innerHTML = experiences.map((x) => `
+                    <div class="timeline-item visible">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">${GZ.esc(moisAnnee(x.debut, lang))} — ${GZ.esc(x.fin ? moisAnnee(x.fin, lang) : enCours[lang] || enCours.fr)}</div>
+                        <div class="timeline-title">${GZ.esc(x.poste)}</div>
+                        <div class="timeline-sub">${GZ.esc(x.entreprise)}</div>
+                        ${x.description ? `<p class="timeline-desc">${GZ.esc(x.description)}</p>` : ""}
+                    </div>`).join("");
+            }
+
+            document.addEventListener("langChanged", afficher);
+            GZ.lire("experiences?select=poste,entreprise,description,debut,fin&order=debut.desc")
+                .then((data) => { experiences = data; afficher(); })
+                .catch((err) => console.error(err));
+        })();
     </script>
  <!-- Bouton WhatsApp flottant -->
 <a href="https://wa.me/2290159535545" target="_blank" class="whatsapp-float">

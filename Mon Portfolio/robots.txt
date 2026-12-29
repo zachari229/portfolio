@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /pages/admin-temoignages.html
 
-Sitemap: https://https://zacharigandekon.netlify.app/sitemap.xml
+Sitemap: https://zacharigandekon.netlify.app/sitemap.xml

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GZ Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e0f13" />
+  <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/gz-admin.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+          integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+  <script defer src="/js/gz-admin.js"></script>
+</head>
+<body>
+
+  <!-- ═══ CONNEXION ═══ -->
+  <main class="connexion" id="connexion" hidden>
+    <form class="boite" id="form-connexion">
+      <h1>GZ Admin</h1>
+      <p class="discret">Accès réservé à Zachari GANDEKON</p>
+      <label>E-mail
+        <input type="email" name="email" autocomplete="username" required />
+      </label>
+      <label>Mot de passe
+        <input type="password" name="motdepasse" autocomplete="current-password" required />
+      </label>
+      <p class="erreur" id="erreur-connexion" role="alert"></p>
+      <button class="btn plein" type="submit">Connexion</button>
+      <a class="discret retour" href="/">Retour au site</a>
+    </form>
+  </main>
+
+  <!-- ═══ ADMINISTRATION ═══ -->
+  <div class="admin" id="admin" hidden>
+    <header class="barre">
+      <strong class="marque">GZ Admin</strong>
+      <nav class="menu" aria-label="Sections">
+        <button data-section="projets"><i class="fa-solid fa-folder-open"></i><span>Projets</span></button>
+        <button data-section="cv"><i class="fa-solid fa-briefcase"></i><span>CV</span></button>
+        <button data-section="visites"><i class="fa-solid fa-chart-simple"></i><span>Visites</span></button>
+        <button data-section="temoignages"><i class="fa-solid fa-comment"></i><span>Témoignages</span></button>
+      </nav>
+      <div class="barre-actions">
+        <a class="btn discret-btn" href="/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Voir le site</span></a>
+        <button class="btn discret-btn" id="deconnexion"><i class="fa-solid fa-right-from-bracket"></i><span>Déconnexion</span></button>
+      </div>
+    </header>
+
+    <main class="contenu">
+      <section id="section-projets" hidden>
+        <div class="titre">
+          <h1>Projets</h1>
+          <button class="btn" id="ajouter-projet"><i class="fa-solid fa-plus"></i> Ajouter un projet</button>
+        </div>
+        <div class="liste" id="liste-projets"></div>
+      </section>
+
+      <section id="section-cv" hidden>
+        <div class="titre">
+          <h1>CV</h1>
+        </div>
+        <article class="ligne" id="fichier-cv">
+          <div>
+            <h3>Fichier à télécharger (PDF)</h3>
+            <p id="etat-cv"></p>
+          </div>
+          <div class="boutons">
+            <a class="btn discret-btn" id="voir-cv" target="_blank" rel="noopener" hidden>Voir</a>
+            <button class="btn" id="envoyer-cv">Envoyer un nouveau CV</button>
+            <input type="file" id="choix-cv" accept="application/pdf,.pdf" hidden />
+          </div>
+        </article>
+        <div class="titre sous-titre">
+          <h2>Expériences</h2>
+          <button class="btn" id="ajouter-experience"><i class="fa-solid fa-plus"></i> Ajouter une expérience</button>
+        </div>
+        <div class="liste" id="liste-experiences"></div>
+      </section>
+
+      <section id="section-visites" hidden>
+        <div class="titre">
+          <h1>Visites</h1>
+          <select id="periode" aria-label="Période">
+            <option value="7">7 derniers jours</option>
+            <option value="30" selected>30 derniers jours</option>
+            <option value="90">90 derniers jours</option>
+            <option value="365">12 derniers mois</option>
+          </select>
+        </div>
+        <div id="stats"></div>
+      </section>
+
+      <section id="section-temoignages" hidden>
+        <div class="titre">
+          <h1>Témoignages</h1>
+          <select id="filtre-temoignages" aria-label="Statut">
+            <option value="pending">En attente</option>
+            <option value="approved">Approuvés</option>
+            <option value="rejected">Rejetés</option>
+            <option value="all">Tous</option>
+          </select>
+        </div>
+        <div class="liste" id="liste-temoignages"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ═══ FORMULAIRE PROJET ═══ -->
+  <dialog id="dialogue-projet" aria-labelledby="titre-projet">
+    <form id="form-projet">
+      <h2 id="titre-projet"></h2>
+      <label>Nom du projet
+        <input name="titre" maxlength="120" required />
+      </label>
+      <label>Description
+        <textarea name="description" rows="3" maxlength="1000" required></textarea>
+      </label>
+      <label>Catégorie <small>facultatif, par exemple « E-learning »</small>
+        <input name="categorie" maxlength="60" />
+      </label>
+      <label>Lien du site <small>facultatif</small>
+        <input name="lien" type="url" maxlength="500" placeholder="https://" pattern="https?://.+" />
+      </label>
+      <label>Image <small>facultatif, allégée automatiquement</small>
+        <input name="fichier" type="file" accept="image/png,image/jpeg,image/webp" />
+      </label>
+      <img class="apercu" id="apercu" alt="Aperçu de l'image" hidden />
+      <label class="case"><input type="checkbox" name="publie" /> Visible sur le portfolio</label>
+      <p class="erreur" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn discret-btn" data-fermer>Annuler</button>
+        <button type="submit" class="btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ═══ FORMULAIRE EXPÉRIENCE ═══ -->
+  <dialog id="dialogue-experience" aria-labelledby="titre-experience">
+    <form id="form-experience">
+      <h2 id="titre-experience"></h2>
+      <label>Poste
+        <input name="poste" maxlength="150" required />
+      </label>
+      <label>Entreprise ou organisation
+        <input name="entreprise" maxlength="150" required />
+      </label>
+      <fieldset>
+        <legend>Début</legend>
+        <select name="debut_mois" aria-label="Mois de début" required></select>
+        <input name="debut_annee" type="number" min="1950" max="2100" aria-label="Année de début" placeholder="Année" required />
+      </fieldset>
+      <label class="case"><input type="checkbox" name="en_cours" /> En cours</label>
+      <fieldset id="champs-fin">
+        <legend>Fin</legend>
+        <select name="fin_mois" aria-label="Mois de fin" required></select>
+        <input name="fin_annee" type="number" min="1950" max="2100" aria-label="Année de fin" placeholder="Année" required />
+      </fieldset>
+      <label>Description <small>facultatif</small>
+        <textarea name="description" rows="4" maxlength="1500"></textarea>
+      </label>
+      <p class="erreur" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn discret-btn" data-fermer>Annuler</button>
+        <button type="submit" class="btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ═══ CONFIRMATION ═══ -->
+  <dialog id="dialogue-confirmer" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p class="discret">Cette action est définitive.</p>
+    <div class="actions">
+      <button class="btn discret-btn" data-fermer>Annuler</button>
+      <button class="btn danger" id="confirmer-oui">Supprimer</button>
+    </div>
+  </dialog>
+
+  <div class="message" id="message" role="status"></div>
+  <noscript>Cette page a besoin de JavaScript.</noscript>
+</body>
+</html>

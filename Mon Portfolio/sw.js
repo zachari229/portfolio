@@ -10,7 +10,7 @@
      jamais interceptés, toujours réseau direct
    ============================================================ */
 
-const SW_VERSION      = "v1.0.0";
+const SW_VERSION      = "v1.1.2";
 const APP_SHELL_CACHE = `zg-app-shell-${SW_VERSION}`;
 const RUNTIME_CACHE    = `zg-runtime-${SW_VERSION}`;
 const CDN_CACHE         = `zg-cdn-${SW_VERSION}`;
@@ -27,7 +27,6 @@ const APP_SHELL = [
   "/offline.html",
 
   "/css/about.css",
-  "/css/admin-temoignages.css",
   "/css/boutique.css",
   "/css/contact.css",
   "/css/cv.css",
@@ -36,6 +35,7 @@ const APP_SHELL = [
   "/css/temoignages.css",
 
   "/js/main.js",
+  "/js/gz-data.js",
   "/js/translations.js",
 
   "/pages/about.html",
@@ -47,12 +47,6 @@ const APP_SHELL = [
   "/pages/temoignages.html",
 
   "/Image/photo.profil.webp",
-  "/Image/ATLAS-BTP.webp",
-  "/Image/Prime Care.webp",
-  "/Image/picnic.webp",
-  "/Image/projet1.webp",
-  "/Image/projet3.webp",
-  "/Image/restauto (1).webp",
 
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -176,6 +170,9 @@ self.addEventListener("fetch", (event) => {
 
   // 1. Domaines dynamiques : jamais interceptés
   if (isNeverCache(url)) return;
+
+  // 1b. Page d'administration : toujours la version du réseau
+  if (url.pathname.includes("gz-admin")) return;
 
   // 2. Navigations HTML (changement de page) : Network First + fallback offline
   if (request.mode === "navigate") {

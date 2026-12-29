@@ -345,7 +345,7 @@ const translations = {
     cv_lang_fr: "French",
     cv_lang_en: "English",
     cv_education: "Academic Education",
-    cv_edu1_date: "2023 — Ongoing",
+    cv_edu1_date: "2024 — Ongoing",
     cv_edu1_title: "Professional Bachelor in Information Management",
     cv_edu1_sub: "University Institute of Technology (IUTParakou)",
     cv_edu2_title: "Baccalaureate Series D",
@@ -563,7 +563,7 @@ const translations = {
     cv_lang_fr: "Francés",
     cv_lang_en: "Inglés",
     cv_education: "Formación académica",
-    cv_edu1_date: "2023 — En curso",
+    cv_edu1_date: "2024 — En curso",
     cv_edu1_title: "Licenciatura profesional en Gestión de la Información",
     cv_edu1_sub: "Instituto Universitario de Tecnología (IUT Parakou)",
     cv_edu2_title: "Bachillerato Serie D",
@@ -718,6 +718,7 @@ function applyTranslation(lang) {
 
   // 5. Sauvegarder la langue choisie
   localStorage.setItem("lang", lang);
+  document.dispatchEvent(new CustomEvent("langChanged", { detail: { lang } }));
 
   // 6. Relancer Typed.js avec les nouveaux textes si disponibles
   if (dict.typed_strings && window.typedInstance) {

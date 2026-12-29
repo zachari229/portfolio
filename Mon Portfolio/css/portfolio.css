@@ -79,6 +79,17 @@ body {
   margin: 0 auto;
 }
 
+.portfolio-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+}
+
+.card-title,
+.card-desc {
+  overflow-wrap: anywhere;
+}
+
 /* ── Card ── */
 .card {
   background: var(--card);

@@ -1,5 +1,5 @@
 [build]
-  publish = "Mon Portfolio""
+  publish = "."
 
 # Le Service Worker ne doit jamais être mis en cache par le navigateur/CDN :
 # sinon les visiteurs resteraient bloqués sur une ancienne version indéfiniment.
@@ -43,3 +43,10 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Page d'administration : jamais dans Google
+[[headers]]
+  for = "/gz-admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
